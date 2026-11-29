@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuMind Studio — Smart Document Q&A</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --border-subtle: #e2e8f0;
+      --border-focus: #059669;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.08);
+      --teal: #0d9488;
+      --success: #10b981;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #b45309;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(13, 148, 136, 0.06), transparent 30%);
+      color: var(--text-primary);
+      padding: 32px 18px 40px;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.35);
+    }
+
+    h1 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teal);
+    }
+
+    .upload-zone {
+      border: 1.5px dashed #cbd5e1;
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: #e2e8f0;
+    }
+
+    input[type="file"] {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      max-width: 100%;
+    }
+
+    input[type="file"]::file-selector-button {
+      background: #ffffff;
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      border-radius: 8px;
+      margin-right: 12px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+      background: var(--bg-elevated);
+      border-color: var(--accent);
+    }
+
+    .file-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(5, 150, 105, 0.2);
+      color: var(--accent);
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 230px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 0.94rem;
+      outline: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: #ffffff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+      transition: transform 0.12s ease, filter 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button.secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      box-shadow: none;
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .answer-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid var(--success);
+      padding: 16px 18px;
+      border-radius: 12px;
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+
+    .no-match-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid #f59e0b;
+      padding: 15px 18px;
+      border-radius: 12px;
+      margin-top: 16px;
+      color: var(--warn-text);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .answer-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #15803d;
+      margin-bottom: 6px;
+    }
+
+    .answer-text {
+      font-size: 0.98rem;
+      color: #0f172a;
+      font-weight: 500;
+      white-space: pre-line;
+    }
+
+    .source-tag {
+      font-size: 0.8rem;
+      color: var(--teal);
+      margin-top: 10px;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .details-box {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #dcfce7;
+      font-size: 0.88rem;
+      color: #334155;
+      white-space: pre-wrap;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo">DM</div>
+        <div>
+          <h1>DocuMind Studio</h1>
+          <p class="subtitle">Smart Document Workspace • PDF, PPTX, DOCX, TXT</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <div class="section-label" style="margin-bottom:0;">1. Document Workspace</div>
+        <button id="resetBtn" class="secondary" type="button">Clear / Reset</button>
+      </div>
+      <div class="upload-zone">
+        <input id="fileInput" type="file" accept=".pdf,.pptx,.docx,.txt" multiple />
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Select one or multiple files</span>
+      </div>
+      <div id="fileChips" class="file-chips"></div>
+      <div id="status" class="status">
+        <span class="status-dot"></span>
+        <span id="statusText">Ready. Upload documents to start asking questions.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">2. Ask a Question</div>
+      <div class="row">
+        <input id="questionInput" type="text" placeholder="Ask anything from your files (e.g., How many labs are inside?)" />
+        <button id="askBtn">Get Answer</button>
+      </div>
+      <div id="output"></div>
+    </div>
+
+    <footer class="footer">
+      <div>© <span id="year">2026</span> <strong>Munawir MT</strong>. All rights reserved.</div>
+      <div>
+        Email: <a href="mailto:munawirmt002@gmail.com">munawirmt002@gmail.com</a> •
+        Mobile: <a href="tel:+919778122103">+91 97781 22103</a>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { pipeline } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0";
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const statusTextEl = document.getElementById("statusText");
+    const fileInput = document.getElementById("fileInput");
+    const resetBtn = document.getElementById("resetBtn");
+    const fileChipsEl = document.getElementById("fileChips");
+    const questionInput = document.getElementById("questionInput");
+    const askBtn = document.getElementById("askBtn");
+    const outputEl = document.getElementById("output");
+    const yearEl = document.getElementById("year");
+
+    if (yearEl) {
+      const currentYear = new Date().getFullYear();
+      yearEl.textContent = currentYear > 2026 ? `2026–${currentYear}` : "2026";
+    }
+
+    let embedder = null;
+    let qaModel = null;
+    let knowledgeBase = [];
+    let fullTextsByFile = {};
+
+    function setStatus(msg) {
+      statusTextEl.textContent = msg;
+    }
+
+    function resetWorkspace() {
+      fileInput.value = "";
+      questionInput.value = "";
+      fileChipsEl.innerHTML = "";
+      outputEl.innerHTML = "";
+      knowledgeBase = [];
+      fullTextsByFile = {};
+      askBtn.disabled = false;
+      setStatus("Workspace cleared. Upload documents to start again.");
+    }
+
+    async function getEmbedder() {
+      if (!embedder) {
+        setStatus("Loading fast search model...");
+        embedder = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2");
+      }
+      return embedder;
+    }
+
+    async function getQAModel() {
+      if (!qaModel) {
+        setStatus("Loading compact answer reader...");
+        qaModel = await pipeline("question-answering", "Xenova/distilbert-base-cased-distilled-squad");
+      }
+      return qaModel;
+    }
+
+    function chunkText(text, maxWords = 180, overlap = 30) {
+      const clean = text.replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+      const words = clean.split(" ");
+      const chunks = [];
+      for (let i = 0; i < words.length; i += (maxWords - overlap)) {
+        const slice = words.slice(i, i + maxWords).join(" ");
+        if (slice.trim()) chunks.push(slice.trim());
+        if (i + maxWords >= words.length) break;
+      }
+      return chunks;
+    }
+
+    async function extractPDF(file) {
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      let fullText = "";
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        fullText += `\n[Page ${p}] ${content.items.map(i => i.str).join(" ")}`;
+      }
+      return fullText;
+    }
+
+    async function extractDOCX(file) {
+      const buf = await file.arrayBuffer();
+      const res = await mammoth.extractRawText({ arrayBuffer: buf });
+      return res.value || "";
+    }
+
+    async function extractPPTX(file) {
+      const buf = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(buf);
+      const slides = Object.keys(zip.files)
+        .filter(n => /^ppt\/slides\/slide\d+\.xml$/i.test(n))
+        .sort((a, b) => parseInt(a.match(/(\d+)/)[1], 10) - parseInt(b.match(/(\d+)/)[1], 10));
+
+      let text = "";
+      for (let i = 0; i < slides.length; i++) {
+        const xml = await zip.files[slides[i]].async("string");
+        const doc = new DOMParser().parseFromString(xml, "application/xml");
+        const parts = Array.from(doc.getElementsByTagName("a:t")).map(n => n.textContent);
+        text += `\n[Slide ${i + 1}] ${parts.join(" ")}`;
+      }
+      return text;
+    }
+
+    async function extractTXT(file) {
+      return await file.text();
+    }
+
+    function cosineSimilarity(a, b) {
+      let dot = 0, nA = 0, nB = 0;
+      for (let i = 0; i < a.length; i++) {
+        dot += a[i] * b[i];
+        nA += a[i] * a[i];
+        nB += b[i] * b[i];
+      }
+      return dot / (Math.sqrt(nA) * Math.sqrt(nB) + 1e-10);
+    }
+
+    async function embedText(text) {
+      const model = await getEmbedder();
+      const out = await model(text, { pooling: "mean", normalize: true });
+      return Array.from(out.data);
+    }
+
+    function findLabMatches(question) {
+      const q = question.toLowerCase();
+      if (!/(how many|count|number of).*(lab|practical|experiment)/.test(q)) return null;
+
+      const found = [];
+      for (const [fileName, text] of Object.entries(fullTextsByFile)) {
+        const matches = text.match(/\b(lab(?:oratory)?\s*[-:#]?\s*\d+|practical\s*[-:#]?\s*\d+|experiment\s*[-:#]?\s*\d+)\b/gi) || [];
+        const unique = [...new Set(matches.map(m => m.replace(/\s+/g, " ").trim()))];
+        if (unique.length) {
+          found.push({ fileName, items: unique });
+        }
+      }
+      return found.length ? found : null;
+    }
+
+    function extractStepsFromChunks(question, topChunks) {
+      const q = question.toLowerCase();
+      if (!/\b(step|steps|procedure|how to|process|sequence)\b/.test(q)) return null;
+
+      const keywords = q
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter(w => w.length > 3 && !["what", "steps", "step", "procedure", "how", "are", "the", "for", "with", "from", "into"].includes(w));
+
+      const combined = topChunks.map(c => c.text).join(" ");
+      const numberedItems = combined.match(/(?:^|\s)\d+[\).:-]\s+[^0-9]+?(?=(?:\s+\d+[\).:-]\s+)|$)/g) || [];
+      const cleanNumbered = numberedItems.map(s => s.trim()).filter(Boolean);
+
+      if (cleanNumbered.length >= 2) {
+        const relevant = cleanNumbered.filter(item => {
+          const low = item.toLowerCase();
+          return keywords.length === 0 || keywords.some(k => low.includes(k));
+        });
+        const chosen = (relevant.length >= 2 ? relevant : cleanNumbered).slice(0, 6);
+        return chosen.join("\n");
+      }
+
+      const sentences = combined.split(/(?<=[.!?])\s+/).filter(Boolean);
+      const matchedSentences = sentences.filter(s => {
+        const low = s.toLowerCase();
+        return keywords.some(k => low.includes(k)) || /\b(step|insert|strip|crimp|align|connect|place|test)\b/i.test(low);
+      });
+
+      if (matchedSentences.length) {
+        return matchedSentences.slice(0, 4).join(" ");
+      }
+      return null;
+    }
+
+    function attachCopyHandler(textToCopy) {
+      const copyBtn = document.getElementById("copyAnswerBtn");
+      if (!copyBtn) return;
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          const original = copyBtn.textContent;
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = original; }, 1500);
+        } catch {
+          copyBtn.textContent = "Copy failed";
+        }
+      });
+    }
+
+    fileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      fileChipsEl.innerHTML = files.map(f => `<span class="chip">${f.name}</span>`).join("");
+      askBtn.disabled = true;
+      await getEmbedder();
+
+      for (const file of files) {
+        const name = file.name.toLowerCase();
+        setStatus(`Reading ${file.name}...`);
+        let text = "";
+        if (name.endsWith(".pdf")) text = await extractPDF(file);
+        else if (name.endsWith(".docx")) text = await extractDOCX(file);
+        else if (name.endsWith(".pptx")) text = await extractPPTX(file);
+        else if (name.endsWith(".txt")) text = await extractTXT(file);
+        else continue;
+
+        fullTextsByFile[file.name] = (fullTextsByFile[file.name] || "") + "\n" + text;
+
+        const chunks = chunkText(text);
+        for (let i = 0; i < chunks.length; i++) {
+          if (i % 5 === 0) {
+            setStatus(`Indexing ${file.name} (${i + 1}/${chunks.length})...`);
+            await new Promise(r => setTimeout(r, 0));
+          }
+          const emb = await embedText(chunks[i]);
+          knowledgeBase.push({ fileName: file.name, chunkIndex: i + 1, text: chunks[i], embedding: emb });
+        }
+      }
+
+      setStatus(`Ready (${knowledgeBase.length} sections indexed). Ask your question.`);
+      askBtn.disabled = false;
+    });
+
+    async function answerQuestion() {
+      const q = questionInput.value.trim();
+      if (!q) return;
+
+      if (!knowledgeBase.length) {
+        outputEl.innerHTML = `<div class="no-match-box">Please upload at least one PDF, PPTX, DOCX, or TXT file first.</div>`;
+        return;
+      }
+
+      askBtn.disabled = true;
+      const wantsExplain = /\b(explain|detail|details|elaborate|in detail)\b/i.test(q);
+
+      const labHits = findLabMatches(q);
+      if (labHits) {
+        const total = labHits.reduce((acc, x) => acc + x.items.length, 0);
+        const listText = labHits.map(x => `${x.fileName}: ${x.items.join(", ")}`).join(" | ");
+        const directMsg = `Found ${total} lab/practical item(s) mentioned.`;
+        outputEl.innerHTML = `
+          <div class="answer-box">
+            <div class="answer-title">Direct Answer</div>
+            <div class="answer-text">${directMsg}</div>
+            <div class="source-tag">Matched: ${listText}</div>
+            <div class="action-bar">
+              <button class="secondary" id="copyAnswerBtn" type="button">Copy Answer</button>
+            </div>
+          </div>
+        `;
+        attachCopyHandler(`${directMsg} (${listText})`);
+        setStatus("Answered.");
+        askBtn.disabled = false;
+        return;
+      }
+
+      setStatus("Finding direct answer...");
+      const qEmb = await embedText(q);
+      const topChunks = knowledgeBase
+        .map(c => ({ ...c, score: cosineSimilarity(qEmb, c.embedding) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      if (!topChunks.length || topChunks[0].score < 0.14) {
+        outputEl.innerHTML = `
+          <div class="no-match-box">
+            No relevant answer found in the uploaded files for this question. Try asking with different keywords or upload another document.
+          </div>
+        `;
+        setStatus("No clear match found.");
+        askBtn.disabled = false;
+        return;
+      }
+
+      const stepAnswer = extractStepsFromChunks(q, topChunks);
+      let shortAnswerText = stepAnswer || "";
+      let sourceFile = topChunks[0].fileName;
+
+      if (!shortAnswerText) {
+        const qa = await getQAModel();
+        let bestShort = { answer: "", score: 0, fileName: topChunks[0].fileName };
+
+        for (const ch of topChunks) {
+          const res = await qa(q, ch.text);
+          if (res && res.answer && res.score > bestShort.score) {
+            bestShort = { answer: res.answer, score: res.score, fileName: ch.fileName };
+          }
+        }
+
+        shortAnswerText = bestShort.answer
+          ? bestShort.answer
+          : topChunks[0].text.split(/[.!?]+/).slice(0, 2).join(". ").trim();
+        sourceFile = bestShort.fileName;
+      }
+
+      const detailText = topChunks.map(c => `[${c.fileName}] ${c.text}`).join("\n\n");
+
+      outputEl.innerHTML = `
+        <div class="answer-box">
+          <div class="answer-title">Direct Answer</div>
+          <div class="answer-text">${shortAnswerText}</div>
+          <div class="source-tag">Source: <b>${sourceFile}</b></div>
+          <div class="action-bar">
+            <button class="secondary" id="copyAnswerBtn" type="button">Copy Answer</button>
+            <button class="secondary" id="toggleDetailBtn" type="button">${wantsExplain ? "Hide Explanation" : "Explain / More Detail"}</button>
+          </div>
+          <div class="details-box" id="detailBox" style="display:${wantsExplain ? "block" : "none"}">${detailText}</div>
+        </div>
+      `;
+
+      attachCopyHandler(shortAnswerText);
+
+      document.getElementById("toggleDetailBtn").addEventListener("click", () => {
+        const box = document.getElementById("detailBox");
+        const btn = document.getElementById("toggleDetailBtn");
+        const isOpen = box.style.display === "block";
+        box.style.display = isOpen ? "none" : "block";
+        btn.textContent = isOpen ? "Explain / More Detail" : "Hide Explanation";
+      });
+
+      setStatus("Done.");
+      askBtn.disabled = false;
+    }
+
+    resetBtn.addEventListener("click", resetWorkspace);
+    askBtn.addEventListener("click", answerQuestion);
+    questionInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") answerQuestion();
+    });
+  </script>
+</body>
+</html>
