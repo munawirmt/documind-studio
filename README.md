@@ -3,7 +3,7 @@
 **DocuMind Studio** is an interactive AI-powered web application that lets users upload documents and get instant, context-aware answers through a clean, browser-based Q&A chatbot interface.
 
 ### 🌐 Live Demo
-* **Try it Live:** [DocuMind Studio on GitHub Pages](https://YOUR_GITHUB_USERNAME.github.io/DocuMind-Studio/)
+* **Try it Live:** [DocuMind Studio on GitHub Pages](https://munawirmt.github.io/documind-studio/)
 
 ---
 
